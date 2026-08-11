@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            overflow-x: hidden;
+            padding: 24px 12px;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(59,130,246,0.4), transparent 70%);
+            top: -150px;
+            left: -150px;
+            animation: float 6s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(16,185,129,0.4), transparent 70%);
+            bottom: -150px;
+            right: -150px;
+            animation: float 6s ease-in-out infinite alternate-reverse;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            from { transform: translateY(0px); }
+            to { transform: translateY(30px); }
+        }
+
+        .login-container {
+            position: relative;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            padding: 45px 40px;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 20px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.4);
+            color: white;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-container h2 {
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .login-sub {
+            font-size: 13px;
+            opacity: 0.85;
+            margin-bottom: 22px;
+        }
+
+        .role-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 22px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .role-option {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .role-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .role-option label {
+            display: block;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.06);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.2s ease;
+        }
+
+        .role-option input:checked + label {
+            border-color: rgba(59,130,246,0.9);
+            background: rgba(59,130,246,0.25);
+            box-shadow: 0 0 0 1px rgba(59,130,246,0.4);
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+            position: relative;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 6px;
+            opacity: 0.9;
+        }
+
+        .input-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: none;
+            font-size: 14px;
+            outline: none;
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .input-group input:focus {
+            box-shadow: 0 0 0 2px rgba(59,130,246,0.6);
+        }
+
+        .panel-hidden {
+            display: none !important;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 30px;
+            border: none;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(59,130,246,0.6);
+        }
+
+        .error {
+            background: rgba(255, 0, 0, 0.2);
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .footer {
+            margin-top: 22px;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+    <h2>Welcome back</h2>
+    <p class="login-sub">Sign in as a student or administrator</p>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST" action="/login" id="login-form">
+        <div class="role-row">
+            <div class="role-option">
+                <input type="radio" name="role" id="role-student" value="student" checked>
+                <label for="role-student">Student</label>
+            </div>
+            <div class="role-option">
+                <input type="radio" name="role" id="role-admin" value="admin">
+                <label for="role-admin">Admin</label>
+            </div>
+        </div>
+
+        <div id="student-fields">
+            <div class="input-group">
+                <label for="enrolment">Enrolment number</label>
+                <input type="text" id="enrolment" name="enrolment" placeholder="e.g. SOE003" autocomplete="username">
+            </div>
+        </div>
+
+        <div id="admin-fields" class="panel-hidden">
+            <div class="input-group">
+                <label for="admin_id">Admin ID</label>
+                <input type="text" id="admin_id" name="admin_id" placeholder="Your admin ID" autocomplete="username">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Password" required autocomplete="current-password">
+        </div>
+
+        <button type="submit" id="submit-btn">Login</button>
+    </form>
+
+    <div class="footer">
+        © 2026 Academic AI System | Code Red
+    </div>
+
+</div>
+
+<script>
+(function () {
+    var studentRadio = document.getElementById("role-student");
+    var adminRadio = document.getElementById("role-admin");
+    var studentFields = document.getElementById("student-fields");
+    var adminFields = document.getElementById("admin-fields");
+    var enrolInput = document.getElementById("enrolment");
+    var adminInput = document.getElementById("admin_id");
+
+    function syncRole() {
+        var isStudent = studentRadio.checked;
+        studentFields.classList.toggle("panel-hidden", !isStudent);
+        adminFields.classList.toggle("panel-hidden", isStudent);
+        if (isStudent) {
+            enrolInput.required = true;
+            adminInput.required = false;
+            adminInput.value = "";
+        } else {
+            enrolInput.required = false;
+            adminInput.required = true;
+            enrolInput.value = "";
+        }
+    }
+
+    studentRadio.addEventListener("change", syncRole);
+    adminRadio.addEventListener("change", syncRole);
+    syncRole();
+})();
+</script>
+
+</body>
+</html>

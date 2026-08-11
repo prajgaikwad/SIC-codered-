@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Academic Performance Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <!-- Top App Bar -->
+    <div class="top-bar">
+        <div class="top-bar-title">Student Dashboard</div>
+    </div>
+
+    <div class="dashboard-container">
+
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div>
+                <h1>Student Dashboard</h1>
+                <p class="subtitle">
+                    Detailed AI-powered academic insights for <strong>{{ name }}</strong> ({{ enrolment }}).<br>
+                    Track your attendance, predicted CGPA, academic risk and personalized suggestions in one place.
+                </p>
+            </div>
+            <a href="/" class="logout-btn">Logout</a>
+        </div>
+
+        <!-- Top Stats Cards -->
+        <div class="stats-grid">
+
+            <!-- Attendance -->
+            <div class="stat-card">
+                <h4>Attendance</h4>
+                <div class="stat-value">{{ '%.1f'|format(attendance) }}%</div>
+
+                {% if attendance < 75 %}
+                    <span class="chip chip-danger">Defaulter &lt; 75%</span>
+                {% else %}
+                    <span class="chip chip-success">On Track ≥ 75%</span>
+                {% endif %}
+
+                <p class="stat-meta">Total Classes: {{ total_classes }}, Attended: {{ attended_classes }}.</p>
+            </div>
+
+            <!-- Predicted CGPA -->
+            <div class="stat-card">
+                <h4>Predicted CGPA</h4>
+                <div class="stat-value">{{ '%.2f'|format(predicted_cgpa) }}</div>
+                <span class="chip chip-neutral">{{ classification }}</span>
+                <p class="stat-meta">Based on attendance, assignment average, internal marks, and previous CGPA.</p>
+            </div>
+
+            <!-- Lectures needed for 75% -->
+            <div class="stat-card">
+                <h4>Lectures Needed for 75%</h4>
+                <div class="stat-value">{{ lectures_needed_for_75 }}</div>
+                <p class="stat-meta">
+                    Minimum additional lectures to reach 75% attendance, assuming you attend every upcoming lecture.
+                </p>
+            </div>
+
+            <!-- Academic Risk -->
+            <div class="stat-card risk-card">
+                <h4>Academic Risk Score</h4>
+                <div class="risk-number">
+                    <span class="stat-value">{{ '%.2f'|format(risk_score) }}</span>
+                    <span class="risk-total">/ 100</span>
+                </div>
+                <div class="risk-progress">
+                    <div class="risk-bar" id="riskBar"></div>
+                </div>
+                <p class="stat-meta">
+                    Higher score indicates higher academic risk, computed from attendance, assignments, internal marks, and predicted CGPA.
+                </p>
+            </div>
+
+        </div>
+
+        {% if attendance < 75 %}
+        <div class="banner banner-warning">
+            <strong>Attendance Warning:</strong> You are currently an attendance defaulter (below 75%). Please attend upcoming lectures regularly to avoid academic penalties.
+        </div>
+        {% endif %}
+
+        <!-- Suggestions & Strategy -->
+        <div class="two-column">
+            <div class="strategy-card">
+                <h3>Academic Risk Overview</h3>
+                <p>Your current risk score and performance classification suggest where to focus your efforts this semester.</p>
+            </div>
+
+            <div class="strategy-card">
+                <h3>Personalized Suggestions</h3>
+                <p>{{ suggestion }}</p>
+            </div>
+        </div>
+
+        <!-- Chart Section -->
+        <div class="chart-card">
+            <h3>Semester-wise Attendance vs CGPA</h3>
+            <canvas id="lineChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- JSON Semester Data -->
+    <script id="semester-data" type="application/json">
+        {{ semesters | tojson }}
+    </script>
+
+    <!-- Risk Color Script -->
+    <script>
+        const riskValue = {{ risk_score | tojson }};
+        const riskBar = document.getElementById("riskBar");
+        if (riskBar && typeof riskValue === "number") {
+            const clamped = Math.max(0, Math.min(100, riskValue));
+            riskBar.style.width = clamped + "%";
+
+            if (clamped <= 30) {
+                riskBar.classList.add("low");
+            } else if (clamped <= 60) {
+                riskBar.classList.add("medium");
+            } else {
+                riskBar.classList.add("high");
+            }
+        }
+    </script>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+    <!-- 🔥 IMPORTANT: Load Your Chart Script -->
+    <script src="/static/script.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,23 @@
+{
+    "optional_features": [
+        "Extra_Curricular",
+        "Extra_marks",
+        "Study_Hours",
+        "Viva_Score",
+        "Voluntary_Score"
+    ],
+    "features": [
+        "Total_Lectures",
+        "Lectures_Attended",
+        "Attendance_Percentage",
+        "Internal_Test_1",
+        "Internal_Test_2",
+        "Assignment_Score",
+        "Previous_CGPA",
+        "Lab_Marks",
+        "Extra_Curricular",
+        "Study_Hours",
+        "Viva_Score",
+        "Voluntary_Score"
+    ]
+}
